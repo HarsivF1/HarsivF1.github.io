@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Scramble: Brain Blitz</title>
+<style>
+*{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;font-family:system-ui,Arial,sans-serif;color:#f8fafc;background:radial-gradient(circle at 15% 10%,#354b91,#101629 62%)}
+.game{width:min(100%,570px);padding:26px;border-radius:24px;background:rgba(255,255,255,.09);border:1px solid #ffffff2b;box-shadow:0 20px 60px #0006;text-align:center}
+h1{margin:0;font-size:clamp(2rem,7vw,2.7rem)}.sub{color:#cbd5e1;margin:5px 0 20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}.stat{padding:9px 4px;border-radius:13px;background:#ffffff17}.stat strong{display:block;font-size:1.25rem}.label{font-size:.78rem;color:#cbd5e1}
+.levels{display:flex;gap:7px;margin:0 0 16px}.levels button{min-width:0;padding:9px 5px;font-size:.85rem;background:#334155;color:white;border:1px solid #64748b}.levels button.active{background:#fbbf24;color:#172033;border-color:#fbbf24}
+.tag{font-size:.75rem;font-weight:800;letter-spacing:.12em;color:#a5b4fc;text-transform:uppercase}
+.scramble{margin:10px 0 14px;padding:23px 8px;border-radius:18px;background:#f8fafc;color:#172554;font-size:clamp(1.8rem,8vw,2.8rem);font-weight:950;letter-spacing:.14em;overflow-wrap:anywhere}
+.clue{min-height:68px;padding:13px;border-radius:14px;background:#ffffff12;color:#e2e8f0;line-height:1.45;margin-bottom:14px}.clue b{color:#fbbf24}
+input{width:100%;padding:15px;border:2px solid transparent;border-radius:12px;font-size:1.1rem;text-align:center;outline:none}input:focus{border-color:#60a5fa}
+.buttons{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}button{flex:1;min-width:105px;border:0;border-radius:12px;padding:12px 13px;font-size:.95rem;font-weight:800;cursor:pointer;background:#93c5fd;color:#0f172a}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}button.secondary{background:#cbd5e1}button.gold{background:#fbbf24}button.green{background:#86efac}
+#message{min-height:28px;margin:15px 0 8px;font-weight:750}.bottom{font-size:.8rem;color:#94a3b8;margin-top:15px}.progress{height:7px;border-radius:99px;background:#ffffff20;overflow:hidden;margin:13px 0}.progress span{display:block;height:100%;width:100%;background:#86efac;transition:width .3s}
+@media(max-width:390px){.game{padding:19px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main class="game">
+<h1>🧠 Brain Blitz</h1>
+<p class="sub">Crack the code. Build a streak. Beat the clock!</p>
+<section class="stats">
+<div class="stat"><span class="label">SCORE</span><strong id="score">0</strong></div>
+<div class="stat"><span class="label">TIME</span><strong><span id="time">60</span>s</strong></div>
+<div class="stat"><span class="label">STREAK</span><strong id="streak">0 🔥</strong></div>
+<div class="stat"><span class="label">SOLVED</span><strong id="solved">0</strong></div>
+</section>
+<div class="levels" aria-label="Difficulty">
+<button class="active" data-level="easy">Easy</button>
+<button data-level="medium">Medium</button>
+<button data-level="hard">Hard</button>
+</div>
+<div class="tag" id="category">WORD CHALLENGE</div>
+<div class="scramble" id="scramble">READY?</div>
+<div class="clue" id="clue">Choose a difficulty, then press <b>Start Game</b>. Solve the word using the clue — no giveaway letter hints!</div>
+<div class="progress"><span id="bar"></span></div>
+<input id="answer" type="text" placeholder="Type the original word..." autocomplete="off" disabled>
+<div class="buttons">
+<button class="green" id="check" disabled>Lock it in ✓</button>
+<button class="gold" id="reveal" disabled>Reveal clue ✦</button>
+<button class="secondary" id="skip" disabled>Skip ↷</button>
+</div>
+<p id="message" aria-live="polite">Correct answers earn points. Streaks earn bonus points!</p>
+<button id="start" style="width:100%;margin-top:7px">Start Game ▶</button>
+<p class="bottom">1000-word challenge • +10 base points • streak bonuses • 60 seconds</p>
+</main>
+<script>
+const wordBank = ["hallum", "backyards", "joaquim", "broadnax", "hobson", "towbin", "altogether", "viewers", "ibiza", "uncut", "steelworks", "scarpelli", "klitz", "bagg", "batz", "collect", "purinton", "littered", "scarbro", "protzman", "jutland", "krisher", "cookbooks", "bongiorno", "spenders", "gsell", "stiles", "brittenham", "amass", "lichlyter", "laborers", "actress", "sevenfold", "impeaches", "insecurity", "vanya", "scheible", "ehman", "sting", "fritzinger", "battistoni", "domek", "find", "rydberg", "desnoyers", "reveller", "heifetz", "registrar", "gohl", "nene", "toppings", "budrow", "pennington", "gothenburg", "defendant", "lingerie", "bugher", "couponite", "tamoxifen", "espresso", "tolman", "myre", "calvi", "cremation", "baratta", "burnes", "ozora", "weisenthal", "eisenstadt", "crab", "sheltered", "continue", "desman", "fluently", "fledgling", "anderle", "gensler", "oboe", "conserved", "denhartog", "excreted", "elderman", "emaciates", "exbroker", "stockyard", "ensconced", "tormented", "bova", "norden", "baham", "rosalie", "imprisons", "ziebell", "sinise", "beloved", "wakeley", "siravo", "linthicum", "diary", "clozapine", "kats", "huttner", "berdan", "grammys", "outmoded", "clones", "wolper", "michaelina", "payments", "grills", "armadillo", "graphology", "genoese", "rowdy", "scrawl", "driverless", "giffin", "foong", "shiflett", "koruna", "gelpi", "covino", "casias", "frenzy", "serpents", "dobler", "phalanx", "payless", "winnable", "uncoil", "deprez", "recaps", "load", "collett", "vendors", "cassetta", "sovey", "herronimo", "faeth", "opsahl", "mealy", "subhuman", "como", "bravery", "riviello", "stadnik", "vigeant", "jansson", "slaine", "entail", "vandewalle", "prod", "cicalese", "coxwell", "bieda", "rajaratnam", "squared", "smelled", "sinopec", "medaris", "lain", "jamb", "mchugh", "instone", "bankrolls", "mihalic", "mitsukoshi", "klingerman", "polinski", "tanis", "maladies", "edmunda", "hilker", "chitlin", "foushee", "landress", "lenhardt", "aylworth", "chadli", "skepticism", "driehaus", "hewn", "tyler", "margret", "eleanora", "recarey", "lass", "tree", "chazanoff", "teledyne", "higginson", "treatment", "karney", "keeffe", "meridith", "himalayas", "loken", "nikes", "bachman", "somali", "breguet", "classifies", "automobile", "microcodes", "casamento", "acclimated", "travis", "cwiklinski", "haviland", "mind", "susie", "ruhle", "padula", "masayuki", "sulfites", "labounty", "pistil", "coria", "austill", "ignominy", "buri", "janet", "seceding", "carrero", "wiersma", "beliveau", "meharry", "kratos", "realised", "victors", "atchley", "schiebel", "melhorn", "hatten", "frantic", "munce", "piller", "medders", "norbert", "sannes", "kraushaar", "preclude", "deeds", "sustained", "banesto", "egbert", "vassiliou", "wellman", "completing", "normalized", "messagepad", "mcmurtrie", "milagro", "trunks", "sherfey", "royden", "bigotry", "animator", "patrone", "seth", "skinny", "kuwaitis", "earrings", "struebing", "orientals", "krenz", "herbold", "lefort", "collopy", "workgroups", "bhopal", "dining", "snoddy", "rudel", "flavorist", "lesa", "browbeat", "thence", "shaker", "stempien", "glottal", "ewes", "thereafter", "morteki", "visnic", "gillespie", "resiliency", "droney", "twenty", "blecker", "lamott", "halting", "chandley", "seahawks", "outcalt", "dunks", "bugging", "legroom", "langsdorf", "roarty", "agape", "lightness", "delaying", "intersects", "stuffer", "spender", "citric", "kornblum", "iowa", "arrogate", "amante", "inglenook", "trovato", "murdock", "rivieres", "rizzuto", "pentz", "mukasey", "apfelbaum", "dostie", "delectable", "poetical", "listens", "ector", "kigali", "gymnasts", "hauppauge", "visions", "pudwill", "corser", "cubans", "malvinas", "isgrigg", "olejniczak", "delzell", "fruth", "allard", "stamour", "nineteen", "ilana", "gaal", "gelett", "maier", "tomkins", "pettitt", "burckhard", "osinski", "proventus", "culpa", "queenan", "osowski", "frese", "coveney", "urbain", "worry", "scipione", "mundie", "paperback", "shiah", "glum", "underwrite", "denbow", "heines", "chummy", "heartfelt", "guthridge", "cereno", "poultry", "porsche", "scholler", "koprowski", "rhude", "hansley", "darland", "oblique", "lunatics", "organize", "tyer", "lapped", "stemmer", "neysa", "aimal", "fennewald", "demeaning", "defore", "dockter", "mutate", "unaltered", "diclemente", "lagerstrom", "klemz", "aguacate", "goldinger", "gnaws", "smyser", "gathman", "wambolt", "mazzarella", "melo", "disinfect", "aerien", "toasts", "bojarski", "planecon", "bellis", "teikoku", "contusion", "agip", "valid", "ledyard", "thereupon", "petitt", "choate", "dire", "uncork", "chowdhury", "schillings", "casado", "tuley", "beaston", "abusive", "conducting", "increment", "sloves", "reif", "cypriot", "criminal", "moratorium", "relayed", "yarling", "sharpton", "sidearm", "starred", "billerica", "dark", "auctions", "cabrera", "culler", "oversea", "boye", "spank", "samsel", "abrogated", "storfer", "schey", "subtler", "emetic", "buza", "wachowiak", "lapsed", "beringer", "breads", "tuckerman", "okuma", "maxam", "muldrew", "blansett", "plotz", "fadeley", "nathanson", "starboard", "relaunch", "biggie", "haeberle", "khachigian", "coachman", "woessner", "beachheads", "maude", "astutely", "aging", "huckins", "outclasses", "practiced", "gangbuster", "miners", "carns", "trolleys", "kirkum", "monotone", "erlene", "costumed", "defining", "dervish", "cocos", "belgo", "probus", "rabine", "arequipa", "frocks", "cyclotron", "fujio", "bulb", "gajewski", "beeson", "chalupa", "courier", "lusky", "beats", "infiniti", "dwan", "readinger", "creditable", "forbidden", "patronym", "heiser", "submarines", "colab", "quaintance", "dillinger", "woof", "bratsch", "batboys", "lamboy", "harnessed", "gracy", "shaky", "angeletti", "turpentine", "hyche", "plantings", "askey", "gallard", "repetto", "guarantees", "baeza", "gethers", "profiles", "parthian", "farber", "dudack", "orndorff", "hassell", "drugstores", "downrange", "nadia", "justen", "rowsey", "packett", "rapids", "hauschildt", "leased", "grenade", "mythical", "balanchine", "regula", "fighter", "mourad", "lazzara", "alianza", "caillouet", "players", "arnalda", "torture", "beekman", "visigoth", "kwitny", "bandstand", "rebuilder", "routt", "omeara", "technicals", "scearce", "ennis", "lynford", "severovic", "processors", "admired", "pizza", "unfailing", "doorsill", "buechele", "zins", "televison", "lescaze", "belfiore", "villages", "cockrum", "shuman", "ventresca", "karlsson", "fusillade", "think", "kandahar", "kraynak", "rucksack", "stoudt", "livergood", "jolt", "gambled", "olivette", "omdahl", "sweatman", "hapoalim", "buffone", "madora", "acuras", "apsey", "beguiled", "reeds", "sabin", "accession", "poaching", "nevills", "forman", "whalen", "calories", "mcartor", "stickers", "migraine", "froman", "reminds", "caskets", "menard", "showcasing", "yoder", "vaeth", "ecosystems", "drennan", "aequitron", "panik", "hanel", "custard", "regulator", "grizzled", "cyclicals", "narda", "sunamerica", "sibille", "komisar", "dehumidify", "griffo", "saldana", "might", "srivastava", "belkacem", "gammage", "siroky", "underscore", "percentile", "lynne", "underlying", "rayon", "homophobic", "studtgard", "voges", "deegan", "lessen", "preyistas", "civilians", "frictions", "unwieldy", "torumi", "helpfully", "jowl", "tufa", "retrench", "hoggart", "demark", "junctures", "exude", "judgeship", "verina", "berghoff", "finally", "bacino", "geranium", "merion", "asbestosis", "bridegroom", "irritation", "vidigo", "monsour", "sherriff", "ducker", "battiato", "rebuttal", "obstetric", "alcids", "manteca", "patzke", "carino", "merner", "watlington", "pribble", "pogs", "bushong", "tract", "vociferous", "sarro", "cassinelli", "ticking", "cute", "calk", "artillery", "tessitore", "machado", "boomers", "malt", "wollner", "lute", "perceiving", "conca", "mcnay", "woodliff", "solids", "turpen", "eberle", "arborville", "paganini", "krenzer", "comedian", "chiasso", "mehlhoff", "honesty", "skalicky", "turkic", "torello", "wiesen", "unnatural", "faile", "hagen", "sheesh", "eyelash", "spanked", "lajous", "velasquez", "alves", "haaf", "biana", "screw", "narodny", "amateurish", "nordyke", "jacobina", "leeway", "raffi", "simonin", "pechacek", "exquisite", "rasterops", "cercone", "kongers", "dumpling", "sickest", "lumsden", "barrick", "wassel", "gastronomy", "sorrels", "delio", "yablonsky", "care", "pecking", "groundless", "fuke", "ulin", "continuum", "hoonah", "tilda", "thoen", "penwell", "hees", "quisling", "acceptance", "puzio", "canseco", "cashmere", "nydia", "stripping", "write", "cartridges", "palm", "ulatowski", "beigel", "layden", "varble", "hauenstein", "boneless", "uptake", "duprey", "passage", "furthest", "grosskopf", "celebre", "laun", "confesses", "swanton", "crivello", "kiedrowski", "ardito", "slung", "trivest", "apacs", "etiology", "kryder", "wicomico", "alrighty", "quoin", "houseguest", "betavon", "adolf", "seitman", "geraghty", "parke", "codispoti", "worded", "kothari", "abductor", "tricked", "camro", "monopolist", "mastrocola", "willaims", "bonne", "playpens", "baptismal", "serves", "mchenry", "pruss", "ourselves", "skylite", "bolten", "predefined", "shawcross", "phonetic", "saco", "milke", "dysphoric", "pokemon", "blaszak", "finagler", "mexicano", "morisette", "synthesize", "batons", "inductance", "abrogation", "wuensch", "facing", "galleys", "francese", "beshloss", "variations", "kiracofe", "croyle", "mccaffery", "bridge", "broyhill", "pacified", "terminally", "ninneman", "luckhardt", "tannhauser", "aligns", "tributes", "behning", "rantz", "donaway", "wendling", "vitreous", "mcgaw", "stated", "worthless", "daddona", "loyce", "boyle", "darwin", "mount", "doudna", "bolshevik", "wehrli", "linneman", "gierke", "pilson", "cued", "tlingit", "genmar", "lion", "beran", "peace", "agers", "initiators", "veeder", "slur", "holderbank", "tipper", "ternes", "dynapac", "knightly", "solidity", "heilmann", "schuttler", "wyatt", "erica", "halogenate", "mondallo", "unfit", "mcphee", "mellman", "huot", "taffy", "lipkin", "vertebrae", "matsko", "organum", "allardt", "coins", "francy", "tadpole", "thortec", "mosaics", "keeneland", "hanjin", "maass", "mishandles", "gerding", "kuenheim", "korey", "elocution", "barey", "ridge", "offensives", "mesirow", "torments", "lilian", "mussman", "execs", "gebler", "scoot", "pinegar", "slams", "marketers", "calmar", "wildcatter", "maddocks", "corrib", "mcgeough", "louthan", "survival", "hancock", "ohlsen", "quintile", "brothels", "pretending", "pallo", "advance", "anzelmo", "burials", "mexico", "girls", "intermodal", "guardiola", "bethke", "jeans", "pluff", "hamed", "williford", "dimensions", "morachov", "homepage", "darts", "balk", "hohner", "perpich", "gunboats", "mangosuthu", "acerra", "enjoys", "inspeech", "thalia", "pershing", "belittled", "deturk", "revzin", "inerco", "sited", "zittel", "fault", "sobbing", "debus", "preexist", "caradonna", "injector", "oppose", "prancer", "reunified", "kopas", "caused", "dolphin", "talbot", "delp", "montagna", "barbin", "disposing", "sabia", "remlinger", "kollmeyer", "measured", "pawlowski"];
+const clues = {
+  easy: [
+    "A place where you can borrow books and read quietly.",
+    "A colourful arc that sometimes appears after rain.",
+    "A large animal with a trunk and big ears.",
+    "A device you use to take photos.",
+    "A sport played by kicking a ball into a goal."
+  ],
+  medium: [
+    "A group of stars, gas and dust held together by gravity.",
+    "The process by which plants use sunlight to make food.",
+    "A person who studies ancient objects and civilizations.",
+    "A shape with eight sides.",
+    "A journey made by a spacecraft beyond Earth's atmosphere."
+  ],
+  hard: [
+    "A word or phrase that reads the same backwards and forwards.",
+    "The study of the origin and history of words.",
+    "An animal that is active mainly during the night.",
+    "A government system in which people elect their representatives.",
+    "A substance that speeds up a chemical reaction without being used up."
+  ]
+};
+const categories = ["Mystery","Science","Nature","Adventure","Everyday life","Discovery","Challenge"];
+let score=0, seconds=60, streak=0, solved=0, current="", used=[], timer=null, playing=false, level="easy", clueShown=false;
+const $=id=>document.getElementById(id);
+function shuffleWord(word){
+  let a=word.split(""); for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  let s=a.join(""); return s===word ? shuffleWord(word) : s;
+}
+function makeClue(word){
+  const custom={
+    astronaut:"A person trained to travel and work in space.",
+    telescope:"An instrument that helps you observe distant objects in space.",
+    constellation:"A recognised pattern of stars in the night sky.",
+    volcano:"An opening in Earth's crust that can release lava and ash.",
+    earthquake:"A sudden shaking of the ground caused by movement beneath Earth's surface.",
+    waterfall:"A river or stream that drops vertically over a steep edge.",
+    rainforest:"A dense forest ecosystem with very high rainfall.",
+    glacier:"A huge, slowly moving mass of ice.",
+    microscope:"A tool that makes tiny objects appear much larger.",
+    algorithm:"A step-by-step set of instructions for solving a problem.",
+    dinosaur:"An extinct reptile group that dominated many ancient ecosystems.",
+    camouflage:"A way an organism blends into its surroundings.",
+    ecosystem:"A community of living things interacting with their environment.",
+    renewable:"Describes energy from sources that naturally replenish.",
+    palindrome:"A word or phrase that reads the same forwards and backwards.",
+    marathon:"A long-distance running race of 42.195 kilometres.",
+    peninsula:"A piece of land surrounded by water on most sides.",
+    thermometer:"An instrument used to measure how hot or cold something is.",
+    binoculars:"A handheld optical tool for viewing faraway things with both eyes.",
+    submarine:"A vessel designed to travel underwater."
+  };
+  if(custom[word]) return custom[word];
+  const templates=[
+    `Think of a term connected to <b>${word.length > 7 ? "a big idea or special subject" : "the world around us"}</b>.`,
+    `This word has <b>${word.length} letters</b>. Think carefully about its meaning and spelling.`,
+    `A vocabulary challenge: what word fits this scrambled pattern and has a place in everyday knowledge?`
+  ];
+  return templates[Math.floor(Math.random()*templates.length)];
+}
+function nextWord(){
+  if(used.length>=wordBank.length) used=[];
+  let choices=wordBank.map((_,i)=>i).filter(i=>!used.includes(i));
+  let index=choices[Math.floor(Math.random()*choices.length)]; used.push(index);
+  current=wordBank[index].toLowerCase();
+  $("scramble").textContent=shuffleWord(current).toUpperCase();
+  $("category").textContent=categories[Math.floor(Math.random()*categories.length)]+" • "+level.toUpperCase();
+  $("clue").textContent="Unscramble the letters. Use your vocabulary skills!";
+  clueShown=false; $("answer").value=""; $("answer").focus();
+}
+function updateStats(){ $("score").textContent=score; $("streak").textContent=streak+" 🔥"; $("solved").textContent=solved; $("time").textContent=seconds; $("bar").style.width=(seconds/60*100)+"%"; }
+function endGame(){
+  playing=false;clearInterval(timer);
+  $("answer").disabled=$("check").disabled=$("reveal").disabled=$("skip").disabled=true;
+  $("scramble").textContent="🏁 TIME!";
+  $("clue").textContent=`You solved ${solved} words and reached a ${streak}-word streak.`;
+  $("message").textContent=`Time's up! Final score: ${score} points.`;
+  $("start").textContent="Play Again ↻";
+}
+function startGame(){
+  clearInterval(timer);score=0;seconds=60;streak=0;solved=0;used=[];playing=true;updateStats();
+  $("answer").disabled=$("check").disabled=$("reveal").disabled=$("skip").disabled=false;
+  $("message").textContent="The clock is ticking. Can you build a 5-word streak?";
+  $("start").textContent="Restart Game ↻";nextWord();
+  timer=setInterval(()=>{seconds--;updateStats();if(seconds<=0)endGame();},1000);
+}
+function check(){
+  if(!playing)return;let guess=$("answer").value.trim().toLowerCase();
+  if(!guess){$("message").textContent="Enter your answer before locking it in.";return;}
+  if(guess===current){
+    streak++;solved++;let points=10+Math.min(streak-1,10)*2+(clueShown?0:5);score+=points;
+    $("message").textContent=`✨ Brilliant! +${points} points${streak>=3?" • "+streak+" in a row!":""}`;
+    updateStats();nextWord();
+  }else{
+    streak=0;$("streak").textContent="0 🔥";
+    $("message").textContent="❌ Not quite. Rearrange the letters and try again!";
+    $("answer").select();
+  }
+}
+$("start").addEventListener("click",startGame);
+$("check").addEventListener("click",check);
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")check();});
+$("reveal").addEventListener("click",()=>{
+  if(!playing)return;clueShown=true;
+  $("clue").innerHTML="<b>CLUE:</b> "+makeClue(current);
+  $("message").textContent="Clue revealed. Solve it for the base points!";
+});
+$("skip").addEventListener("click",()=>{
+  if(!playing)return;streak=0;$("streak").textContent="0 🔥";
+  $("message").textContent="Word skipped. Keep moving!";nextWord();
+});
+document.querySelectorAll("[data-level]").forEach(btn=>btn.addEventListener("click",()=>{
+  if(playing)return;level=btn.dataset.level;
+  document.querySelectorAll("[data-level]").forEach(b=>b.classList.toggle("active",b===btn));
+}));
+</script>
+</body>
+</html>
